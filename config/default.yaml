@@ -1,0 +1,149 @@
+# Free AI Faceless Content Factory — v1.1 Configuration
+# Zero paid API dependencies. Everything runs locally.
+
+channel:
+  name: "All-Niche India Pulse"
+  niche: "india" # supports: india, general, tech, science, news, business, history, sports, entertainment
+  tone: "energetic, crisp, factual, India-focused"
+  visual_style: "bold-dark-kinetic"
+  default_languages:
+    - "en"
+    - "hi"
+    - "hinglish"
+  target_duration_sec: 30
+  min_duration_sec: 25
+  max_duration_sec: 35
+  daily_video_count: 3
+  handle: "@indiapulse"
+  logo_path: "assets/branding/logo.png"
+  intro_path: "assets/branding/intro.mp4"
+  outro_path: "assets/branding/outro.mp4"
+  music_dir: "assets/music"
+  stock_dir: "assets/stock"
+
+discovery:
+  max_items_per_feed: 15
+  request_timeout_sec: 15
+  user_agent: "FreeAIContentFactory/1.1 (+self-hosted RSS reader)"
+  min_sources_for_news: 2
+  feeds:
+    # Google Trends Daily RSS (India + US)
+    - name: "Google Trends IN"
+      url: "https://trends.google.com/trending/rss?geo=IN"
+      category: "general"
+      reliability: 0.90
+      kind: "google_trends"
+    - name: "Google Trends US"
+      url: "https://trends.google.com/trending/rss?geo=US"
+      category: "general"
+      reliability: 0.90
+      kind: "google_trends"
+    # Google News RSS (multi-niche)
+    - name: "Google News Top IN"
+      url: "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en"
+      category: "news"
+      reliability: 0.88
+      kind: "google_news"
+    - name: "Google News Tech"
+      url: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en"
+      category: "tech"
+      reliability: 0.88
+      kind: "google_news"
+    - name: "Google News Science"
+      url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-IN&gl=IN&ceid=IN:en"
+      category: "science"
+      reliability: 0.88
+      kind: "google_news"
+    - name: "Google News Business"
+      url: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-IN&gl=IN&ceid=IN:en"
+      category: "business"
+      reliability: 0.87
+      kind: "google_news"
+    - name: "Google News Sports"
+      url: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-IN&gl=IN&ceid=IN:en"
+      category: "sports"
+      reliability: 0.85
+      kind: "google_news"
+    - name: "Google News Entertainment"
+      url: "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-IN&gl=IN&ceid=IN:en"
+      category: "entertainment"
+      reliability: 0.80
+      kind: "google_news"
+    # Public news RSS feeds
+    - name: "BBC World"
+      url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+      category: "news"
+      reliability: 0.92
+      kind: "rss"
+    - name: "BBC Technology"
+      url: "https://feeds.bbci.co.uk/news/technology/rss.xml"
+      category: "tech"
+      reliability: 0.92
+      kind: "rss"
+    - name: "BBC Science"
+      url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+      category: "science"
+      reliability: 0.92
+      kind: "rss"
+    - name: "The Hindu News"
+      url: "https://www.thehindu.com/news/national/feeder/default.rss"
+      category: "news"
+      reliability: 0.87
+      kind: "rss"
+    - name: "NASA Breaking News"
+      url: "https://www.nasa.gov/rss/dyn/breaking_news.rss"
+      category: "science"
+      reliability: 0.97
+      kind: "rss"
+
+ollama:
+  base_url: "http://127.0.0.1:11434"
+  model: "auto" # auto picks best Qwen3 model for detected RAM/VRAM
+  timeout_sec: 300
+  temperature: 0.45
+  unload_after_stage: true
+  num_ctx: 2048
+
+tts:
+  engine: "piper" # OHF-Voice/Piper1-gpl
+  models_dir: "data/models/piper"
+  default_length_scale: 0.95 # lower = slightly faster narration
+  target_lufs: -16.0
+  voices:
+    en:
+      model: "en_US-lessac-medium.onnx"
+      license: "MIT / CC0 (verify voice card before commercial use)"
+      download_url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
+    hi:
+      model: "hi_IN-rohan-medium.onnx"
+      license: "Verify model card license before commercial use"
+      download_url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/rohan/medium/hi_IN-rohan-medium.onnx"
+    hinglish:
+      model: "hi_IN-rohan-medium.onnx"
+      license: "Verify model card license before commercial use"
+      download_url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/rohan/medium/hi_IN-rohan-medium.onnx"
+
+whisper:
+  model_size: "auto" # auto picks tiny/base/small/medium based on hardware
+  device: "auto"
+  compute_type: "auto"
+  beam_size: 5
+  word_timestamps: true
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  video_codec: "libx264"
+  audio_codec: "aac"
+  crf: 21
+  preset: "medium"
+  audio_bitrate: "192k"
+  background_music_volume: 0.12
+  transition_duration_sec: 0.35
+  caption_style: "bold-highlight" # bold-highlight, clean-pill, minimal-bottom
+
+paths:
+  runs_dir: "data/runs"
+  output_dir: "data/output"
+  pronunciation_dict: "config/pronunciation.json"

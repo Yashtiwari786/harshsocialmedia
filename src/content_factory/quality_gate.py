@@ -30,6 +30,7 @@ from content_factory.config import AppConfig
 from content_factory.models import (
     RenderResult,
     ResearchReport,
+    SourceEvidence,
     StageName,
     SubtitleAsset,
     TopicCandidate,
@@ -79,6 +80,18 @@ def _independent_domains(urls: list[str]) -> set[str]:
         except Exception:
             continue
     return domains
+
+
+def _independent_publishers(sources: list[SourceEvidence]) -> set[str]:
+    """Count publishers. Google News links all share one domain, so use the publisher name there."""
+    publishers: set[str] = set()
+    for src in sources:
+        domains = _independent_domains([src.url])
+        if domains == {"news.google.com"} and src.source_name.strip():
+            publishers.add(src.source_name.strip().lower())
+        elif domains:
+            publishers.update(domains)
+    return publishers
 
 
 def check_wav_audio(wav_path: Path) -> tuple[bool, str]:
@@ -157,15 +170,15 @@ def run_quality_gate(
 
         is_news = bool(topic and topic.category.lower() == "news")
         if is_news:
-            domains = _independent_domains([c.url for c in research.citations])
-            if len(domains) < cfg.discovery.min_sources_for_news:
+            publishers = _independent_publishers(research.citations)
+            if len(publishers) < cfg.discovery.min_sources_for_news:
                 checks.append(
                     QualityCheckItem(
                         code="news_min_sources",
                         passed=False,
                         message=(
                             f"News topic requires {cfg.discovery.min_sources_for_news} independent sources; "
-                            f"found {len(domains)} ({', '.join(sorted(domains)) or 'none'})."
+                            f"found {len(publishers)} ({', '.join(sorted(publishers)) or 'none'})."
                         ),
                     )
                 )
@@ -174,7 +187,7 @@ def run_quality_gate(
                     QualityCheckItem(
                         code="news_min_sources",
                         passed=True,
-                        message=f"News topic backed by {len(domains)} independent sources.",
+                        message=f"News topic backed by {len(publishers)} independent sources.",
                     )
                 )
 

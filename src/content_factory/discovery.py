@@ -110,7 +110,8 @@ def detect_sensitivity_flags(text: str) -> list[str]:
     lowered = text.lower()
     flags: list[str] = []
     for flag, keywords in SENSITIVITY_KEYWORDS.items():
-        if any(kw in lowered for kw in keywords):
+        # Whole words only (plus simple endings), so "secures" is not "cure" and "deadline" is not "dead"
+        if any(re.search(rf"\b{re.escape(kw)}(?:s|es|d|ed)?\b", lowered) for kw in keywords):
             flags.append(flag)
     return flags
 

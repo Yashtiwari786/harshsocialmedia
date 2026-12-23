@@ -10,7 +10,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from content_factory.models import JobState, Language, StageName, StageStatus
+from content_factory.models import JobState, Language, StageName, StageRecord, StageStatus
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -85,6 +85,13 @@ class JobStore:
         rec.status = StageStatus.FAILED
         rec.finished_at = datetime.now(timezone.utc)
         rec.error = error
+        self.save_state(state)
+
+    def reset_stages(self, state: JobState, stages: tuple[StageName, ...]) -> None:
+        """Forget finished stages and their artifacts so the pipeline rebuilds them."""
+        for stage in stages:
+            self.artifact_path(state.job_id, stage).unlink(missing_ok=True)
+            state.stages[stage.value] = StageRecord()
         self.save_state(state)
 
     def is_completed(self, state: JobState, stage: StageName) -> bool:
